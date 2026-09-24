@@ -43,7 +43,7 @@ if train_input:
             df_cats = pd.DataFrame(cats)
             fig1 = px.bar(df_cats, x="category", y="count", color="category", title="Categories Distribution")
             fig1.update_layout(showlegend=False, height=260)
-            st.plotly_chart(fig1, use_container_width=True)
+            st.plotly_chart(fig1, width="stretch")
         else:
             render_empty_state("No Category Data", f"No category records for train {train_input}.")
 
@@ -54,6 +54,6 @@ if train_input:
             df_coaches = pd.DataFrame(coaches)
             fig2 = px.bar(df_coaches, x="coach", y="count", color="coach", title="Coaches Distribution")
             fig2.update_layout(showlegend=False, height=260)
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
         else:
             render_empty_state("No Coach Data", f"No coach breakdown available for train {train_input}.")

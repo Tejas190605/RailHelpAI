@@ -47,7 +47,7 @@ if not df.empty:
     
     # Scannable data table
     display_cols = ["complaint_id", "complaint_type", "priority", "department", "status", "train_number", "coach", "created_at"]
-    st.dataframe(df[display_cols], use_container_width=True)
+    st.dataframe(df[display_cols], width="stretch")
 
     st.markdown("---")
     st.markdown("### ⚡ Quick Operational Actions")

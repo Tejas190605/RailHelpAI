@@ -46,7 +46,7 @@ grid_col1, grid_col2 = st.columns([2, 1])
 
 with grid_col1:
     st.markdown("### 📊 Grievance Category & Priority Distribution")
-    data = get_complaints(params={"size": 200})
+    data = get_complaints(params={"size": 100})
     items = data.get("items", [])
     df = pd.DataFrame(items)
 
@@ -57,14 +57,14 @@ with grid_col1:
             cat_counts.columns = ["Category", "Count"]
             fig_cat = px.bar(cat_counts, x="Category", y="Count", color="Category", title="Category Counts")
             fig_cat.update_layout(showlegend=False, margin=dict(l=10, r=10, t=30, b=10), height=260)
-            st.plotly_chart(fig_cat, use_container_width=True)
+            st.plotly_chart(fig_cat, width="stretch")
 
         with chart_col2:
             pri_counts = df["priority"].value_counts().reset_index()
             pri_counts.columns = ["Priority", "Count"]
             fig_pri = px.pie(pri_counts, names="Priority", values="Count", title="Priority Breakdown", color_discrete_sequence=["#D32F2F", "#E65100", "#F57C00", "#388E3C"])
             fig_pri.update_layout(margin=dict(l=10, r=10, t=30, b=10), height=260)
-            st.plotly_chart(fig_pri, use_container_width=True)
+            st.plotly_chart(fig_pri, width="stretch")
     else:
         render_empty_state("No Active Complaints", "The database currently contains no grievance records.")
 
@@ -85,6 +85,6 @@ clusters = get_clusters()
 
 if clusters:
     df_clusters = pd.DataFrame(clusters)
-    st.dataframe(df_clusters[["cluster_id", "cluster_label", "complaint_count", "status"]], use_container_width=True)
+    st.dataframe(df_clusters[["cluster_id", "cluster_label", "complaint_count", "status"]], width="stretch")
 else:
     render_empty_state("No Active Incidents Detected", "No recurring DBSCAN complaint clusters require immediate escalation.")

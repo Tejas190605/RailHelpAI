@@ -59,6 +59,6 @@ if cat_trends:
         color_discrete_map={"INCREASING": "#D32F2F", "STABLE": "#1976D2", "DECREASING": "#388E3C"}
     )
     fig_t.update_layout(height=280)
-    st.plotly_chart(fig_t, use_container_width=True)
+    st.plotly_chart(fig_t, width="stretch")
 else:
     render_empty_state("No Trend Data Available", "Insufficient time-series data to calculate 7-day category trend directions.")

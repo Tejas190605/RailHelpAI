@@ -41,6 +41,6 @@ if station_input:
         df_cats = pd.DataFrame(cats)
         fig = px.pie(df_cats, names="category", values="count", title="Category Breakdown", color_discrete_sequence=px.colors.qualitative.Set2)
         fig.update_layout(height=280)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         render_empty_state("No Station Category Data", f"No records available for station '{station_input}'.")

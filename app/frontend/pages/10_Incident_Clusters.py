@@ -28,6 +28,6 @@ clusters = get_clusters()
 if clusters:
     st.markdown(f"Displaying **{len(clusters)}** active incident clusters:")
     df_c = pd.DataFrame(clusters)
-    st.dataframe(df_c[["cluster_id", "cluster_label", "complaint_count", "status"]], use_container_width=True)
+    st.dataframe(df_c[["cluster_id", "cluster_label", "complaint_count", "status"]], width="stretch")
 else:
     render_empty_state("No Active Incident Clusters Detected", "Click 'Rebuild Incident Clusters' above to scan open complaints for correlated patterns.")

@@ -40,6 +40,6 @@ policy_data = [
     {"Priority Level": "P3 - Medium", "Response Target": "2 hours", "Resolution Target": "8 hours", "Escalation Trigger": "Shift Manager Alert at 90%"},
     {"Priority Level": "P4 - Low", "Response Target": "8 hours", "Resolution Target": "24 hours", "Escalation Trigger": "Routine Queue Review"}
 ]
-st.dataframe(pd.DataFrame(policy_data), use_container_width=True)
+st.dataframe(pd.DataFrame(policy_data), width="stretch")
 
 st.caption("⚠️ **Disclaimer:** These SLA values are prototype parameters for testing and do not represent official Indian Railways SLA commitments.")

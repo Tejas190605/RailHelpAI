@@ -51,6 +51,17 @@ def test_list_complaints():
     assert isinstance(data["items"], list)
 
 
+def test_list_complaints_pagination_bounds():
+    """Verify pagination size bounds (size=100 succeeds, size > 100 returns 422)."""
+    # Max allowed size 100 succeeds
+    res_valid = client.get("/api/v1/complaints?size=100")
+    assert res_valid.status_code == 200
+
+    # Size 200 exceeds le=100 limit, returning 422 Unprocessable Content
+    res_exceeded = client.get("/api/v1/complaints?size=200")
+    assert res_exceeded.status_code == 422
+
+
 def test_get_complaint_by_id():
     """Verify retrieving complaint detail by reference ID."""
     # First create a complaint
