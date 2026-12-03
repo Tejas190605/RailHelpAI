@@ -28,10 +28,10 @@ def analyze_text_endpoint(payload: TextAnalysisRequest):
     try:
         result = analyze_complaint(payload.text, metadata)
         return result
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"An error occurred during AI text analysis: {str(e)}"
+            detail="An error occurred during AI text analysis."
         )
 
 

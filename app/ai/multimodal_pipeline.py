@@ -53,6 +53,8 @@ def analyze_multimodal_complaint(
             ocr_result = {
                 "ocr_text": ocr_res["ocr_text"],
                 "ocr_confidence": ocr_res["ocr_confidence"],
+                "ocr_available": ocr_res.get("ocr_available", True),
+                "error": ocr_res.get("error"),
                 "entities": ocr_res["entities"]
             }
 

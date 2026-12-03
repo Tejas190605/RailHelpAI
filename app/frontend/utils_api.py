@@ -247,5 +247,30 @@ def get_risk_index_data() -> Dict[str, Any]:
     return {"risk_index": 0.0, "risk_level": "LOW", "components": {}, "disclaimer": "Prototype analytical score"}
 
 
+def analyze_multimodal(
+    text: str,
+    image_bytes: Optional[bytes] = None,
+    filename: Optional[str] = None,
+    mime_type: Optional[str] = None,
+    metadata: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """POST /ai/analyze-multimodal with optional uploaded image."""
+    data = {"text": text}
+    if metadata:
+        for key in ("train_number", "station", "coach", "seat"):
+            if metadata.get(key):
+                data[key] = str(metadata[key])
+    files = None
+    if image_bytes and filename:
+        files = {"image": (filename, image_bytes, mime_type or "application/octet-stream")}
+    try:
+        res = requests.post(f"{BACKEND_API_URL}/ai/analyze-multimodal", data=data, files=files, timeout=10)
+        res.raise_for_status()
+        return {"success": True, "data": res.json()}
+    except Exception as e:
+        logger.error(f"Error running multimodal analysis: {e}")
+        return {"success": False, "error": str(e)}
+
+
 
 

@@ -8,6 +8,7 @@ from sqlalchemy import or_
 from app.database.connection import get_db
 from app.database.models import Complaint, AIPrediction
 from app.ai.pipeline import analyze_complaint
+from app.ai.multilingual import detect_language
 from app.services.sla_engine import calculate_sla_deadlines
 from app.backend.schemas.complaint_schema import (
     ComplaintCreate, ComplaintResponse, ComplaintUpdate,
@@ -44,6 +45,8 @@ def create_complaint(
     # Initial status based on HITL confidence policy
     initial_status = "ASSIGNED" if ai_res.routing_mode == "AUTOMATIC" else "PENDING_REVIEW"
 
+    lang_info = detect_language(payload.complaint_text)
+
     complaint = Complaint(
         complaint_id=generate_complaint_id(),
         complaint_text=payload.complaint_text,
@@ -58,7 +61,7 @@ def create_complaint(
         priority=ai_res.priority.level,
         priority_score=ai_res.priority.score,
         sentiment=ai_res.sentiment.label,
-        language="en",
+        language=lang_info["language"],
         department=ai_res.department.name,
         status=initial_status,
         response_deadline=resp_deadline,
@@ -205,7 +208,7 @@ def update_complaint_status(
         )
 
     complaint.status = payload.status
-    if payload.status == "Resolved" and not complaint.resolved_at:
+    if payload.status.upper() == "RESOLVED" and not complaint.resolved_at:
         complaint.resolved_at = datetime.now(timezone.utc)
 
     complaint.updated_at = datetime.now(timezone.utc)

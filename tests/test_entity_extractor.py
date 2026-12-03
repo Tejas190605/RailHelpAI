@@ -16,3 +16,8 @@ def test_extract_train_coach_seat_station():
 
 def test_extract_empty_text():
     assert extract_entities("") == {}
+
+
+def test_ac_boundary_ignores_snack_and_coach():
+    entities = extract_entities("Stale snack served in coach B4 on train 12951.")
+    assert entities.get("issue") != "AC Malfunction / Cooling Issue"

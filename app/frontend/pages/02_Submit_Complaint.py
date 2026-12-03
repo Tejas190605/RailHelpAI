@@ -6,7 +6,7 @@ import streamlit as st
 import time
 from design.layout import setup_app_layout
 from design.components import render_page_header, get_priority_badge_html, get_status_badge_html
-from utils_api import create_complaint
+from utils_api import create_complaint, analyze_multimodal
 
 setup_app_layout("Submit Complaint")
 
@@ -65,6 +65,35 @@ with form_col:
                     k1.markdown(f"**Category:** `{data.get('complaint_type')}`")
                     k2.markdown(f"**Priority:** {get_priority_badge_html(data.get('priority'))}", unsafe_allow_html=True)
                     k3.markdown(f"**Department:** `{data.get('department')}`")
+
+                    if uploaded_file is not None:
+                        mm_res = analyze_multimodal(
+                            text=payload["complaint_text"],
+                            image_bytes=uploaded_file.getvalue(),
+                            filename=uploaded_file.name,
+                            mime_type=uploaded_file.type,
+                            metadata=payload,
+                        )
+                        if mm_res.get("success"):
+                            mm_data = mm_res.get("data", {})
+                            img_info = mm_data.get("image_analysis")
+                            ocr_info = mm_data.get("ocr_analysis")
+                            fusion = mm_data.get("fusion", {})
+                            st.markdown("### 📷 Image & OCR Analysis")
+                            if img_info:
+                                st.write(
+                                    f"**Image Heuristic Category:** `{img_info.get('predicted_category')}` "
+                                    f"(Confidence: `{img_info.get('confidence')}`)"
+                                )
+                            if ocr_info:
+                                if ocr_info.get("ocr_available", True):
+                                    st.write(f"**OCR Text:** {ocr_info.get('ocr_text') or 'None detected'}")
+                                else:
+                                    st.info(ocr_info.get("error") or "Local OCR engine unavailable.")
+                            if fusion.get("conflict_detected"):
+                                st.warning("Cross-modal mismatch flagged for human review.")
+                        else:
+                            st.warning(f"Image analysis unavailable: {mm_res.get('error')}")
                 else:
                     st.error(f"Error submitting complaint: {res.get('error')}")
 

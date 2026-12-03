@@ -25,6 +25,8 @@ class ImageAnalysisSummary(BaseModel):
 class OCRAnalysisSummary(BaseModel):
     ocr_text: str
     ocr_confidence: float
+    ocr_available: bool = True
+    error: Optional[str] = None
     entities: Dict[str, Optional[str]]
 
 

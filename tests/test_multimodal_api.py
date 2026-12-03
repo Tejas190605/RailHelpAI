@@ -24,7 +24,8 @@ def test_api_analyze_multimodal_text_only():
     assert data["text_analysis"]["category"] == "Air Conditioning"
 
 
-def test_api_analyze_multimodal_with_image():
+def test_api_analyze_multimodal_with_image(monkeypatch, tmp_path):
+    monkeypatch.setenv("RAILHELP_UPLOAD_DIR", str(tmp_path))
     img_bytes = create_dummy_image_bytes()
     files = {"image": ("test.png", img_bytes, "image/png")}
     data = {"text": "Dirty coach floor in B4."}
@@ -32,6 +33,12 @@ def test_api_analyze_multimodal_with_image():
     assert res.status_code == 200
     res_data = res.json()
     assert res_data["image_analysis"] is not None
+
+
+def test_api_ocr_rejects_non_image():
+    files = {"image": ("bad.txt", b"not an image", "text/plain")}
+    res = client.post("/api/v1/ai/ocr", files=files)
+    assert res.status_code == 400
 
 
 def test_api_trends():

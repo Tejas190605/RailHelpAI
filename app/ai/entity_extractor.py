@@ -65,7 +65,7 @@ def extract_entities(text: str) -> Dict[str, Any]:
 
     # Extract Issue keyphrase
     lower_text = text.lower()
-    if "ac" in lower_text:
+    if re.search(r"\bac\b", lower_text) or "air condition" in lower_text:
         entities["issue"] = "AC Malfunction / Cooling Issue"
     elif "water" in lower_text:
         entities["issue"] = "Water Supply Issue"

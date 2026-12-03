@@ -6,7 +6,11 @@ from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
-MODEL_PATH = "models/resolution_predictor_v1.0.joblib"
+MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+    "models",
+    "resolution_predictor_v1.0.joblib",
+)
 
 
 class ResolutionPredictorService:

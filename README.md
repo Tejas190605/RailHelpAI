@@ -5,7 +5,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109.0-009688.svg)](https://fastapi.tiangolo.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.31.0-FF4B4B.svg)](https://streamlit.io/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4.0-F7931E.svg)](https://scikit-learn.org/)
-[![Tests Passing](https://img.shields.io/badge/tests-106%2F106%20passing-brightgreen.svg)](docs/TESTING.md)
+[![Tests Passing](https://img.shields.io/badge/tests-110%2F110%20passing-brightgreen.svg)](docs/TESTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An independent, production-inspired portfolio project that transforms raw railway passenger grievances into structured, actionable operational intelligence using NLP, machine learning, multimodal evidence analysis, workflow automation, and human-in-the-loop review.
@@ -113,7 +113,7 @@ RailHelpAI is built using a 100% zero-cost, locally runnable open-source stack:
 
 ### 🧠 AI Core Intelligence
 - **Complaint Classification:** 14 category TF-IDF + LogisticRegression model.
-- **Entity Extraction:** Hybrid regex/NER parser for train numbers, coach codes, seat numbers, and station names.
+- **Entity Extraction:** Regex and station-list parser for train numbers, coach codes, seat numbers, durations, and station names.
 - **Priority Engine:** Multi-factor scoring (P1 Critical, P2 High, P3 Medium, P4 Low).
 - **Department Routing:** Auto-routes to 14 specialized railway departments.
 - **Multilingual Support:** Hinglish entity-preserving text normalizer and script detector.
@@ -131,8 +131,8 @@ RailHelpAI is built using a 100% zero-cost, locally runnable open-source stack:
 - **Train & Station Profilers:** Analytical health scoring per train and station.
 
 ### 🖼️ Multimodal Intelligence
-- **Local Vision Classifier:** Zero-cost local visual defect feature extractor (*Dirty Coach*, *Water Leakage*, *Electrical Damage*).
-- **Local OCR Parser:** Ticket/label text parsing with advisory entity extraction.
+- **Local Vision Classifier:** Lightweight RGB color/intensity heuristic (*Dirty Coach*, *Water Supply*, *Catering*, *Coach Maintenance*, *Electrical*).
+- **Local OCR Parser:** Optional `pytesseract` ticket/label OCR with regex entity extraction (returns `ocr_available: false` when Tesseract is absent).
 - **Conflict Fusion:** Cross-modal conflict detector flagging `conflict_detected=True` when text and vision predictions disagree.
 
 ---
@@ -153,7 +153,7 @@ Human operators can override category, priority, or department assignments. All 
 
 ## 📊 Empirical Results & Benchmarks
 
-- **Automated Test Suite:** **106 / 106 PASSED (100% Success)** ([docs/TESTING.md](docs/TESTING.md))
+- **Automated Test Suite:** **110 / 110 PASSED** ([docs/TESTING.md](docs/TESTING.md))
 
 <details>
 <summary><strong>🔍 Click to expand Model Evaluation & Latency Benchmarks</strong></summary>
@@ -169,7 +169,7 @@ RailHelpAI transparently documents both standard and zero-leakage evaluation met
 | **Macro F1** | 0.9491 | 0.3921 |
 | **Weighted F1** | 0.9494 | 0.3299 |
 
-> 💡 **Model Evaluation Note:** The 94.90% random split metric suffers from synthetic template leakage. The 30.50% template-grouped evaluation represents a conservative, realistic estimate of generalization on unseen text structures. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/PHASE_2_AUDIT.md`](docs/PHASE_2_AUDIT.md).
+> 💡 **Model Evaluation Note:** The 94.90% random split metric suffers from synthetic template leakage. The 30.50% template-grouped evaluation represents a conservative, realistic estimate of generalization on unseen text structures. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md).
 
 ### Resolution Predictor
 - **MAE:** 8.04 minutes | **RMSE:** 10.22 minutes | **$R^2$:** 0.9353
@@ -193,8 +193,6 @@ RailHelpAI features a custom design system with Signal Red (`#C8102E`) accents, 
 - **COMPLAINT OPERATIONS:** Submit Complaint, Complaint Queue, Human Review Queue, SLA Monitor
 - **INTELLIGENCE:** AI Analysis, Incident Clusters, Train Intelligence, Station Intelligence, Executive Intelligence
 - **SYSTEM:** Complaint Detail (Investigation Console)
-
-> **Visual QA Score:** **9.2 / 10** across 1366x768, 1440x900, and 1920x1080 viewports. See [`docs/UI_UX_FINAL_REVIEW.md`](docs/UI_UX_FINAL_REVIEW.md).
 
 ---
 
@@ -296,7 +294,7 @@ python3 app/database/init_db.py
 python3 scripts/seed_demo_data.py
 
 # 5. Start Backend Server (Terminal 1)
-python3 -m uvicorn app.backend.main:app --reload --port 8000
+python3 -m uvicorn app.main:app --reload --port 8000
 
 # 6. Start Frontend Web UI (Terminal 2)
 python3 -m streamlit run app/frontend/app.py --server.port 8501
@@ -342,17 +340,14 @@ Access Web App at **`http://127.0.0.1:8501`** and Swagger API docs at **`http://
 - [`docs/RECOMMENDATION_ENGINE.md`](docs/RECOMMENDATION_ENGINE.md) — Prescriptive action recommendation rules
 
 ### Testing & Quality Assurance
-- [`docs/TESTING.md`](docs/TESTING.md) — Master automated test suite report (106/106 passing)
+- [`docs/TESTING.md`](docs/TESTING.md) — Automated test suite guide
 - [`docs/API_TESTING.md`](docs/API_TESTING.md) — FastAPI REST API contract tests & specification
 - [`docs/AI_PIPELINE_TESTING.md`](docs/AI_PIPELINE_TESTING.md) — AI/ML pipeline contract tests
 - [`docs/STREAMLIT_TESTING.md`](docs/STREAMLIT_TESTING.md) — Streamlit native AppTest UI test suite guide
 - [`docs/CI.md`](docs/CI.md) — GitHub Actions CI/CD workflow specification
 - [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) — Security scan findings & audit report
 
-### Operations & Release
+### Operations & Security
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — Operational workflows & state machine lifecycle
 - [`docs/SECURITY.md`](docs/SECURITY.md) — Security controls & request correlation guidelines
-- [`docs/FINAL_PROJECT_WALKTHROUGH.md`](docs/FINAL_PROJECT_WALKTHROUGH.md) — End-to-end project walkthrough
-- [`docs/FINAL_RELEASE_VERIFICATION.md`](docs/FINAL_RELEASE_VERIFICATION.md) — Final release verification matrix (v1.0.0)
-- [`docs/PORTFOLIO_PROJECT_SUMMARY.md`](docs/PORTFOLIO_PROJECT_SUMMARY.md) — Portfolio project summary & tech stack matrix
 - [`docs/SCREENSHOT_GUIDE.md`](docs/SCREENSHOT_GUIDE.md) — Screenshot capture guidelines & social preview setup

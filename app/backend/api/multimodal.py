@@ -6,6 +6,7 @@ from app.database.connection import get_db
 from app.ai.multimodal_pipeline import analyze_multimodal_complaint
 from app.ai.ocr_engine import extract_ocr_from_image
 from app.ai.vision import classify_complaint_image
+from app.utils.image_utils import validate_image_bytes
 from app.services.trend_service import calculate_category_trends, detect_temporal_anomalies
 from app.services.recommendation_engine import generate_operational_recommendations
 from app.services.risk_service import calculate_operational_risk_index
@@ -47,6 +48,9 @@ async def analyze_multimodal_endpoint(
 async def ocr_endpoint(image: UploadFile = File(...)):
     """Perform local OCR text & entity extraction on uploaded image."""
     img_bytes = await image.read()
+    check = validate_image_bytes(img_bytes, image.filename, require_extension=bool(image.filename))
+    if not check.get("valid"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=check["error"])
     return extract_ocr_from_image(img_bytes)
 
 
@@ -54,6 +58,9 @@ async def ocr_endpoint(image: UploadFile = File(...)):
 async def analyze_image_endpoint(image: UploadFile = File(...)):
     """Perform local vision defect classification on uploaded image."""
     img_bytes = await image.read()
+    check = validate_image_bytes(img_bytes, image.filename, require_extension=bool(image.filename))
+    if not check.get("valid"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=check["error"])
     return classify_complaint_image(img_bytes)
 
 

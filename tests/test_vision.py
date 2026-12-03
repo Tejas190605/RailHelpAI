@@ -12,7 +12,8 @@ def create_dummy_image_bytes(color=(100, 100, 100), fmt="PNG"):
     return buf.getvalue()
 
 
-def test_image_validation_valid():
+def test_image_validation_valid(monkeypatch, tmp_path):
+    monkeypatch.setenv("RAILHELP_UPLOAD_DIR", str(tmp_path))
     img_bytes = create_dummy_image_bytes()
     res = validate_and_save_image(img_bytes, "test.png")
     assert res["valid"] is True

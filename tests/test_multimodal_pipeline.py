@@ -18,7 +18,8 @@ def test_multimodal_text_only():
     assert res["fusion"]["conflict_detected"] is False
 
 
-def test_multimodal_with_image():
+def test_multimodal_with_image(monkeypatch, tmp_path):
+    monkeypatch.setenv("RAILHELP_UPLOAD_DIR", str(tmp_path))
     img_bytes = create_dummy_image_bytes(color=(30, 30, 30))  # Dark image -> Cleanliness
     res = analyze_multimodal_complaint("AC is not working in coach B4.", image_bytes=img_bytes, original_filename="test.png")
     assert res["image_analysis"] is not None

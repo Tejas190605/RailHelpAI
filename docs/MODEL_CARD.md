@@ -18,11 +18,8 @@
 - **Split:** Stratified 80% Train (8,000 samples) / 20% Test (2,000 samples).
 
 ## Evaluation Metrics (Test Set Evaluation)
-- **Accuracy:** 94.90%
-- **Macro Precision:** 94.91%
-- **Macro Recall:** 94.90%
-- **Macro F1 Score:** 0.9491
-- **Weighted F1 Score:** 0.9494
+- **Random Stratified 80/20 Split:** Accuracy `94.90%`, Macro Precision `95.12%`, Macro Recall `94.83%`, Macro F1 `0.9491`, Weighted F1 `0.9494` (note: high template overlap between train and test splits).
+- **Template-Grouped Zero-Leakage Split:** Accuracy `30.50%`, Macro F1 `0.3921`, Weighted F1 `0.3299` (realistic baseline on unseen phrasing templates).
 
 ## Limitations & Ethical Considerations
 - Training data consists of synthetic complaints designed for academic/portfolio purposes.
