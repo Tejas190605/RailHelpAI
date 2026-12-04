@@ -2,73 +2,62 @@ import streamlit as st
 
 GLOBAL_CSS = """
 <style>
-/* Global Font & Sans-Serif Typography */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
 
 html, body, [class*="css"] {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #1E242B;
+    color: #0F172A;
 }
 
-/* Page Header & Container Styling */
 .main .block-container {
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
     padding-bottom: 2rem;
-    max-width: 1300px;
+    max-width: 1380px;
 }
 
-/* Custom Card Container */
+/* Uniform Equal-Height Metric Cards */
 .rail-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E1E4E8;
-    border-radius: 8px;
-    padding: 1.25rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .rail-card-title {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #5A6672;
-    margin-bottom: 0.5rem;
+    letter-spacing: 0.06em;
+    color: #475569;
 }
 
 .rail-card-value {
-    font-size: 1.75rem;
+    font-size: 1.65rem;
     font-weight: 700;
-    color: #1E242B;
-    line-height: 1.2;
+    color: #0F172A;
+    line-height: 1.15;
+    margin: 0.2rem 0;
 }
 
 .rail-card-sublabel {
-    font-size: 0.75rem;
-    color: #6B7280;
-    margin-top: 0.25rem;
+    font-size: 0.74rem;
+    color: #64748B;
 }
 
-/* Semantic Badges */
-.rail-badge {
-    display: inline-block;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: 4px;
-    border: 1px solid transparent;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-}
-
-/* Operational Header Strip */
+/* Operational Header Banner */
 .operational-header {
-    background-color: #1E242B;
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #F8FAFC;
     padding: 1.25rem 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    border-left: 4px solid #C8102E;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    border-left: 5px solid #0D9488;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .operational-header h1 {
@@ -76,30 +65,43 @@ html, body, [class*="css"] {
     font-weight: 700;
     margin: 0;
     color: #FFFFFF;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
 }
 
 .operational-header p {
     font-size: 0.85rem;
-    color: #9CA3AF;
-    margin: 0.25rem 0 0 0;
+    color: #CBD5E1;
+    margin: 0.3rem 0 0 0;
 }
 
-/* Streamlit Native Widget Cleanups */
-.stButton > button {
-    border-radius: 6px;
+/* Semantic Badges */
+.rail-badge {
+    display: inline-block;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stButton > button {
+    border-radius: 8px;
+    font-weight: 600;
 }
 
 .stDataFrame {
-    border-radius: 6px;
-    border: 1px solid #E1E4E8;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
 }
 </style>
 """
 
 
 def inject_custom_css():
-    """Inject centralized RailHelpAI CSS tokens once into the Streamlit page."""
-    st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
+    """Inject global railway command center CSS safely via st.html."""
+    if hasattr(st, "html"):
+        st.html(GLOBAL_CSS)
+    else:
+        st.markdown(GLOBAL_CSS.strip(), unsafe_allow_html=True)

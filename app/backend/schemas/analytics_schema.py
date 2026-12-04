@@ -8,10 +8,11 @@ class OverviewKPIsResponse(BaseModel):
     resolved_complaints: int
     critical_complaints: int
     sla_breaches: int
-    avg_response_time_mins: float
-    avg_resolution_time_mins: float
-    ai_automation_rate: float
-    sla_compliance_rate: float
+    avg_response_time_mins: Optional[float] = None
+    avg_resolution_time_mins: Optional[float] = None
+    ai_automation_rate: Optional[float] = None
+    human_review_rate: Optional[float] = None
+    sla_compliance_rate: Optional[float] = None
 
     model_config = ConfigDict(from_attributes=True)
 

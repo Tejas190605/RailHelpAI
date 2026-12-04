@@ -5,6 +5,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 import logging
 from app.database.connection import engine, Base, SessionLocal
 from app.database.models import Department, Complaint
+from app.database.demo_scenarios import seed_synthetic_demo_data
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -44,6 +45,10 @@ def init_db():
             logger.info(f"Seeded {len(DEFAULT_DEPARTMENTS)} default departments.")
         else:
             logger.info(f"Database already contains {existing_depts} departments.")
+
+        seeded_count = seed_synthetic_demo_data(db)
+        if seeded_count > 0:
+            logger.info(f"Seeded {seeded_count} synthetic demonstration complaints and analytics records.")
     except Exception as e:
         logger.error(f"Error seeding database: {e}")
         db.rollback()

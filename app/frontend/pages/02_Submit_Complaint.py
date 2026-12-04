@@ -3,68 +3,103 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
-import time
+from app.database.demo_scenarios import DEMO_SCENARIOS
+from design.components import render_page_header
 from design.layout import setup_app_layout
-from design.components import render_page_header, get_priority_badge_html, get_status_badge_html
-from utils_api import create_complaint, analyze_multimodal
+from utils_api import analyze_multimodal, create_complaint, detect_duplicates, get_complaint_detail
 
-setup_app_layout("Submit Complaint")
+setup_app_layout("Submit & Test Scenarios")
 
 render_page_header(
-    title="Submit Passenger Complaint",
-    subtitle="Capture passenger grievance with guided AI intelligence analysis and automated routing."
+    title="Submit Passenger Complaint & Scenario Sandbox",
+    subtitle="Load any of the 26 synthetic scenarios or enter custom text to test real AI classification, SLA routing, and duplicate detection.",
 )
+
+if "visitor_submissions" not in st.session_state:
+    st.session_state["visitor_submissions"] = []
+
+# Quick Scenario Picker
+sc_bar1, sc_bar2, sc_bar3 = st.columns([2, 1, 1])
+with sc_bar1:
+    sc_options = [f"{s['scenario_id']} — {s['title']} ({s['category']})" for s in DEMO_SCENARIOS]
+    default_idx = 0
+    prefill = st.session_state.get("prefill_scenario")
+    if prefill:
+        for i, s in enumerate(DEMO_SCENARIOS):
+            if s["scenario_id"] == prefill.get("scenario_id"):
+                default_idx = i
+                break
+    selected_label = st.selectbox("Choose Sample Scenario (26 available)", sc_options, index=default_idx)
+    selected_scenario = DEMO_SCENARIOS[sc_options.index(selected_label)]
+
+with sc_bar2:
+    if st.button("Try Sample Complaint", type="secondary", use_container_width=True):
+        st.session_state["prefill_scenario"] = selected_scenario
+        st.rerun()
+
+with sc_bar3:
+    if st.button("Reset Session Workspace", use_container_width=True):
+        st.session_state["visitor_submissions"] = []
+        st.session_state.pop("prefill_scenario", None)
+        st.rerun()
+
+active_prefill = st.session_state.get("prefill_scenario") or selected_scenario
+st.caption(f"**Scenario Focus ({active_prefill['scenario_id']}):** {active_prefill['demonstrates']}")
 
 form_col, info_col = st.columns([3, 2])
 
 with form_col:
     with st.form("guided_submission_form"):
-        st.markdown("### 📝 Incident Information")
-        complaint_text = st.text_area("Grievance Description *", placeholder="Describe the issue (e.g., AC is not cooling in coach B4 seat 21 since Pune)...", height=120)
-        
+        st.subheader("Incident Details")
+        complaint_text = st.text_area(
+            "Grievance Description *",
+            value=active_prefill["text"],
+            height=120,
+        )
+
         c1, c2 = st.columns(2)
         with c1:
-            train_number = st.text_input("Train Number", placeholder="e.g. 12951")
-            coach = st.text_input("Coach", placeholder="e.g. B4")
+            train_number = st.text_input("Train Number", value=active_prefill.get("train_number", ""))
+            coach = st.text_input("Coach", value="" if active_prefill.get("coach") == "N/A" else active_prefill.get("coach", ""))
         with c2:
-            station = st.text_input("Station", placeholder="e.g. Pune")
-            seat = st.text_input("Seat / Berth", placeholder="e.g. 21")
+            station = st.text_input("Station", value=active_prefill.get("station", ""))
+            seat = st.text_input("Seat / Berth", value="" if active_prefill.get("seat") == "N/A" else active_prefill.get("seat", ""))
 
-        st.markdown("### 📷 Evidence Upload (Optional)")
-        uploaded_file = st.file_uploader("Attach Photo / Ticket Image", type=["jpg", "jpeg", "png"], help="Max file size 5.0 MB")
-
-        submitted = st.form_submit_button("🚀 Submit & Analyze Grievance", type="primary")
+        uploaded_file = st.file_uploader("Attach Evidence Image (Optional, max 5 MB)", type=["jpg", "jpeg", "png"])
+        submitted = st.form_submit_button("Submit & Run Live AI Pipeline", type="primary")
 
         if submitted:
             if not complaint_text or len(complaint_text.strip()) < 5:
                 st.error("Please enter a valid complaint description (at least 5 characters).")
             else:
-                progress_placeholder = st.empty()
-                with progress_placeholder.container():
-                    st.info("⚙️ **ANALYZING INCIDENT...**")
-                    time.sleep(0.2)
-
                 payload = {
                     "complaint_text": complaint_text.strip(),
-                    "train_number": train_number.strip() if train_number else None,
-                    "station": station.strip() if station else None,
-                    "coach": coach.strip() if coach else None,
-                    "seat": seat.strip() if seat else None
+                    "train_number": train_number.strip() or None,
+                    "station": station.strip() or None,
+                    "coach": coach.strip() or None,
+                    "seat": seat.strip() or None,
                 }
-
-                res = create_complaint(payload)
-                progress_placeholder.empty()
+                with st.spinner("Running classification, NER, priority scoring, and SLA routing..."):
+                    res = create_complaint(payload)
 
                 if res.get("success"):
                     data = res.get("data", {})
-                    st.success(f"✅ Complaint successfully submitted and logged! Reference ID: `{data.get('complaint_id')}`")
-                    
-                    st.markdown("---")
-                    st.markdown("### 🤖 Initial AI Assessment")
-                    k1, k2, k3 = st.columns(3)
-                    k1.markdown(f"**Category:** `{data.get('complaint_type')}`")
-                    k2.markdown(f"**Priority:** {get_priority_badge_html(data.get('priority'))}", unsafe_allow_html=True)
-                    k3.markdown(f"**Department:** `{data.get('department')}`")
+                    cid = data.get("complaint_id")
+                    if cid and cid not in st.session_state["visitor_submissions"]:
+                        st.session_state["visitor_submissions"].insert(0, cid)
+
+                    st.success(f"Logged synthetic complaint `{cid}` in database.")
+                    m1, m2, m3, m4 = st.columns(4)
+                    m1.metric("Category", data.get("complaint_type", "Other"))
+                    m2.metric("Priority", data.get("priority", "P3"), f"Score {data.get('priority_score', 0)}")
+                    m3.metric("Department", (data.get("department") or "Ops")[:18])
+                    m4.metric("Language", data.get("language", "en"))
+
+                    dup_res = detect_duplicates(payload["complaint_text"], limit=3)
+                    if dup_res.get("success"):
+                        matches = dup_res.get("data", {}).get("similar_complaints", [])
+                        if matches:
+                            st.info(f"Duplicate/Cluster Similarity Check: found {len(matches)} related synthetic records.")
 
                     if uploaded_file is not None:
                         mm_res = analyze_multimodal(
@@ -75,32 +110,21 @@ with form_col:
                             metadata=payload,
                         )
                         if mm_res.get("success"):
-                            mm_data = mm_res.get("data", {})
-                            img_info = mm_data.get("image_analysis")
-                            ocr_info = mm_data.get("ocr_analysis")
-                            fusion = mm_data.get("fusion", {})
-                            st.markdown("### 📷 Image & OCR Analysis")
-                            if img_info:
-                                st.write(
-                                    f"**Image Heuristic Category:** `{img_info.get('predicted_category')}` "
-                                    f"(Confidence: `{img_info.get('confidence')}`)"
-                                )
-                            if ocr_info:
-                                if ocr_info.get("ocr_available", True):
-                                    st.write(f"**OCR Text:** {ocr_info.get('ocr_text') or 'None detected'}")
-                                else:
-                                    st.info(ocr_info.get("error") or "Local OCR engine unavailable.")
-                            if fusion.get("conflict_detected"):
-                                st.warning("Cross-modal mismatch flagged for human review.")
-                        else:
-                            st.warning(f"Image analysis unavailable: {mm_res.get('error')}")
+                            st.json(mm_res.get("data", {}))
                 else:
-                    st.error(f"Error submitting complaint: {res.get('error')}")
+                    st.error(f"Submission failed: {res.get('error')}")
 
 with info_col:
-    st.markdown("### ℹ️ Operational Guidance")
-    st.info(
-        "• **P1 Critical:** Life-threatening, fire, medical emergencies, security threats.\n"
-        "• **P2 High:** Utility failures (Air Conditioning, major water leakage).\n"
-        "• **P3/P4 Medium-Low:** General cleanliness, catering, minor fixtures."
-    )
+    st.subheader("Your Isolated Session Submissions")
+    st.caption("Complaints submitted during your browser session appear here without altering other visitors' workspaces.")
+    subs = st.session_state.get("visitor_submissions", [])
+    if not subs:
+        st.info("No complaints submitted in this session yet. Click **Submit & Run Live AI Pipeline** to test end-to-end routing.")
+    else:
+        for cid in subs[:6]:
+            rec = get_complaint_detail(cid)
+            if rec:
+                with st.container(border=True):
+                    st.markdown(f"**`{rec.get('complaint_id')}`** • `{rec.get('complaint_type')}` • **{rec.get('priority')}**")
+                    st.caption(f"{rec.get('department')} • Status: {rec.get('status')}")
+                    st.write((rec.get("complaint_text") or "")[:140])

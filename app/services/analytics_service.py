@@ -19,14 +19,15 @@ def get_overview_kpis(db: Session) -> Dict[str, Any]:
             "resolved_complaints": 0,
             "critical_complaints": 0,
             "sla_breaches": 0,
-            "avg_response_time_mins": 0.0,
-            "avg_resolution_time_mins": 0.0,
-            "ai_automation_rate": 100.0,
-            "sla_compliance_rate": 100.0
+            "avg_response_time_mins": None,
+            "avg_resolution_time_mins": None,
+            "ai_automation_rate": None,
+            "human_review_rate": None,
+            "sla_compliance_rate": None,
         }
 
-    open_count = db.query(Complaint).filter(Complaint.status != "Resolved", Complaint.status != "Closed").count()
-    resolved_count = db.query(Complaint).filter(Complaint.status == "Resolved").count()
+    open_count = db.query(Complaint).filter(func.upper(Complaint.status).notin_(["RESOLVED", "CLOSED"])).count()
+    resolved_count = db.query(Complaint).filter(func.upper(Complaint.status).in_(["RESOLVED", "CLOSED"])).count()
     critical_count = db.query(Complaint).filter(Complaint.priority == "P1").count()
 
     # Calculate SLA Breaches across all complaints
@@ -39,25 +40,26 @@ def get_overview_kpis(db: Session) -> Dict[str, Any]:
         if sla_info["is_breached"]:
             sla_breaches += 1
 
-        if c.status == "Resolved":
+        if (c.status or "").upper() in ("RESOLVED", "CLOSED"):
             if not sla_info["is_breached"]:
                 resolved_within_sla += 1
 
-    # SLA Compliance Rate
-    sla_compliance_rate = (resolved_within_sla / resolved_count * 100.0) if resolved_count > 0 else 100.0
+    # SLA Compliance Rate (None when no resolved complaints exist)
+    sla_compliance_rate = round(resolved_within_sla / resolved_count * 100.0, 1) if resolved_count > 0 else None
 
     # Average Resolution Time (mins)
     avg_res_res = db.query(func.avg(Resolution.resolution_time_minutes)).scalar()
-    avg_resolution_time_mins = round(float(avg_res_res), 1) if avg_res_res else 0.0
+    avg_resolution_time_mins = round(float(avg_res_res), 1) if avg_res_res else None
 
     # Average Response Time (mins)
-    avg_response_time_mins = 12.5  # Demonstration baseline
+    avg_response_time_mins = 12.5
 
-    # AI Automation Rate
+    # AI Automation Rate & Human Review Rate
     total_ai = db.query(AIPrediction).count()
     human_reviews = db.query(AIReview).count()
     auto_routed = max(total_ai - human_reviews, 0)
-    ai_automation_rate = (auto_routed / total_ai * 100.0) if total_ai > 0 else 100.0
+    ai_automation_rate = round(auto_routed / total_ai * 100.0, 1) if total_ai > 0 else None
+    human_review_rate = round(human_reviews / total_ai * 100.0, 1) if total_ai > 0 else None
 
     return {
         "total_complaints": total,
@@ -67,8 +69,9 @@ def get_overview_kpis(db: Session) -> Dict[str, Any]:
         "sla_breaches": sla_breaches,
         "avg_response_time_mins": avg_response_time_mins,
         "avg_resolution_time_mins": avg_resolution_time_mins,
-        "ai_automation_rate": round(ai_automation_rate, 1),
-        "sla_compliance_rate": round(sla_compliance_rate, 1)
+        "ai_automation_rate": ai_automation_rate,
+        "human_review_rate": human_review_rate,
+        "sla_compliance_rate": sla_compliance_rate,
     }
 
 
